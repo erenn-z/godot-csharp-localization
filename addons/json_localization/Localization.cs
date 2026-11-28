@@ -1,7 +1,9 @@
-#nullable enable
+#nullable enable //
+
 using System;
 using System.Collections.Generic;
 using System.Text.Json;
+using System.Globalization;
 using Godot;
 
 /// <summary>
@@ -9,7 +11,7 @@ using Godot;
 /// plain json files from res://languages.
 ///
 /// Usage from anywhere:
-///     Localization.T("menu.quit")        -> "Quit"
+///     Localization.T("menu_quit")        -> "Quit"
 ///     Localization.SetLanguage("de")     -> switch language
 ///     Localization.LanguageChanged       -> event, fired on switch
 /// </summary>
@@ -38,13 +40,14 @@ public partial class Localization : Node
     public override void _Ready()
     {
         Instance = this;
+        GD.Print("[Localization] Ready!"); // send a log about it
 
         // try the system language first. falls back to english on its own
         // if we don't ship a file for it.
         SetLanguage(DetectSystemLanguage());
     }
 
-    /// <summary>Get a string: Localization.T("menu.multiplayer")</summary>
+    /// <summary>Get a string: Localization.T("menu_multiplayer")</summary>
     public static string T(string key)
     {
         if (Instance != null && Instance._strings.TryGetValue(key, out string? value))
@@ -53,19 +56,20 @@ public partial class Localization : Node
         // no translation? return the key itself so you can spot it in the UI,
         // and warn exactly once.
         if (Instance != null && Instance._missingWarned.Add(key))
-            GD.PushWarning($"[Localization] key '{key}' not found in language '{Instance._current}'!");
+            GD.PushWarning($"[Localization] key '{key}' not found in language '{Instance._current}'. Are you sure you created the 'res://languages' folder and added it to '{Instance._current}.json'?");
+        
         return key;
     }
 
     /// <summary>
-    /// Get a translated string and fill in placeholders.
+    /// Get a translated string and fill  in placeholders
     /// Example: Localization.T("welcome", "Dennis", 42)
     /// </summary>
     public static string T(string key, params object[] args)
     {
         string text = T(key);
 
-        return args.Length > 0? string.Format(System.Globalization.CultureInfo.InvariantCulture, text, args) : text;
+        return args.Length > 0? string.Format(CultureInfo.InvariantCulture, text, args) : text;
     }
 
     /// <summary>Switch language: Localization.SetLanguage("de")</summary>
@@ -76,6 +80,7 @@ public partial class Localization : Node
             GD.PushError("[Localization] not ready yet (autoload order?)!");
             return;
         }
+
         Instance.LoadLanguage(code);
     }
 
@@ -105,11 +110,12 @@ public partial class Localization : Node
         if (list.Count == 0) list.Add(DefaultLanguage);
 
         _available = list.ToArray();
+        
         return _available;
     }
 
     /// <summary>
-    /// Read the OS locale: "tr_TR" -> "tr", "de_DE" -> "de".
+    /// Read the OS local "tr_TR" -> "tr", "de_DE" -> "de" for example.
     /// Returns the default language if we have no file for it.
     /// </summary>
     public static string DetectSystemLanguage()
@@ -154,7 +160,7 @@ public partial class Localization : Node
                 _strings[pair.Key] = pair.Value;
 
             _current = code;
-            _missingWarned.Clear(); // new language, fresh chance for missing keys
+            _missingWarned.Clear(); // new lang so fresh chance for missing keys
 
             LanguageChanged?.Invoke();
         }
