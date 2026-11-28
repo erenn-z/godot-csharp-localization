@@ -1,5 +1,8 @@
-# JSON Localization
+<p align="left">
+  <img src="icon.png" alt="C# JSON Localization icon" width="256" />
+</p>
 
+# C# JSON Localization
 Small localization setup for Godot 4 (.NET / C#). One addon, one folder of json files, that's it.
 
 I wrote this because I didn't want to pull a heavy localization framework into my project just to translate a menu. It's now really easy to install since i made a script which installs the autoload automatically.
@@ -70,10 +73,6 @@ public override void _ExitTree()
 - a missing translation is never fatal, the raw key shows up so you notice it in the UI
 - `Localization.GetAvailableLanguages()` gives you everything in the folder, handy for a language dropdown
 - placeholders like `{0}` and `{1}` are replaced with the values passed to `Localization.T()`
-
-## Example
-
-There's a tiny runnable project under `example/`. Open it in Godot 4 (.NET), hit F5 and switch languages with the dropdown.
 
 ## License
 
